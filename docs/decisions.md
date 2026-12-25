@@ -32,6 +32,23 @@ Limits of this test: CUAD's own text was converted from these PDFs, which favour
 read the stored text directly. None of the 50 dev PDFs is a scan, so this says nothing about OCR.
 Scanned PDFs are rejected with a clear error.
 
+## 6. The LLM reports, our code decides
+The LLM returns what the contract says, such as "5 years, from the effective date". Code then does
+the date arithmetic, cleans names and checks every quote. This keeps those steps testable and free
+of LLM mistakes. Dates like 5/8/2014 are refused, because the day and month are ambiguous.
+
+## 7. No quote, no value
+A value stays only if at least one of its quotes is found in the contract. Otherwise it becomes
+null and is reported as a problem, so the extraction step can ask the LLM to try again. A result
+with quotes but no value means "the clause is there, but its value is blank, redacted or unclear".
+
+## 8. How a quote is matched to the source
+Case, spacing, line breaks and most punctuation are ignored, because PDF parsing changes them.
+Everything else must match in order: a dropped "not", a changed number or two stitched passages
+fail. Fuzzy matching was rejected because it would accept a missing "not".
+On the dev contracts this found 504 of 508 label quotes. In a check with 226 long quotes from
+other contracts, it found none. Limit: it proves the quote exists, not that it supports the value.
+
 ## Known limits of the labels
 - Some labels are wrong or missing. One contract states Washington law but has no answer.
 - "Cap on Liability" is broad. It includes time limits on claims, and some labelled clauses only

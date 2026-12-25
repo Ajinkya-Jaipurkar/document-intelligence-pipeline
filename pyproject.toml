@@ -5,6 +5,7 @@ description = "Turns legal contracts into validated, structured JSON with suppor
 readme = "README.md"
 requires-python = "==3.11.*"
 dependencies = [
+    "pydantic>=2.14.4",
     "pypdfium2>=5.16.0",
     "rapidfuzz>=4.0.1",
 ]
