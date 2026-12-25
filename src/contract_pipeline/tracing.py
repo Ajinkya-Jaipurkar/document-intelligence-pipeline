@@ -14,11 +14,20 @@ PHOENIX_URL = "http://localhost:6006/v1/traces"
 _tracer = trace.get_tracer("contract_pipeline")
 
 
-def start_tracing(project: str = "contract-pipeline") -> None:
-    """Send spans to Phoenix. Needs the "tracing" extra and a running `phoenix serve`."""
+def start_tracing(project: str = "contract-pipeline", endpoint: str = PHOENIX_URL) -> None:
+    """Send spans to Phoenix. Needs the "tracing" extra and `docker compose up -d phoenix`."""
     from phoenix.otel import register
 
-    register(project_name=project, endpoint=PHOENIX_URL, batch=True, verbose=False)
+    global _tracer
+    # Not the global provider: FastAPI would then send its own spans for every health check.
+    provider = register(
+        project_name=project,
+        endpoint=endpoint,
+        batch=True,
+        verbose=False,
+        set_global_tracer_provider=False,
+    )
+    _tracer = provider.get_tracer("contract_pipeline")
 
 
 @contextmanager

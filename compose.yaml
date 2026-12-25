@@ -1,8 +1,35 @@
+# First time:        sh scripts/phoenix_env.sh
+# Start the service: docker compose up --build
+# Ports are open to this computer only, because the API has no login.
 services:
-  # Score the regex baseline on dev: docker compose run --rm evaluate
-  evaluate:
+  api:
     build: .
     image: contract-pipeline
+    env_file: [.env, .env.phoenix] # passed in at start, never stored in the image
+    environment:
+      PHOENIX_ENDPOINT: http://phoenix:6006/v1/traces
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["api-data:/app/data"]
+    # The container can write only to its data volume and a temporary folder.
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  phoenix:
+    image: arizephoenix/phoenix:version-23.3.0@sha256:73fa68ce4f8351c7dd51a94c0bae78ddad7ee9a8808c26041e7c6a8a3f489bfc
+    env_file: .env.phoenix
+    environment:
+      PHOENIX_WORKING_DIR: /data
+      PHOENIX_TELEMETRY_ENABLED: "false"
+    ports: ["127.0.0.1:6006:6006"]
+    volumes: ["phoenix-data:/data"]
+
+  # Score the regex baseline on dev: docker compose run --rm evaluate
+  evaluate:
+    image: contract-pipeline
+    build: .
+    profiles: [tools]
     command: python -m evaluation.baseline
     volumes:
       # Evaluation code, labels and data stay outside the image.
@@ -10,3 +37,7 @@ services:
       - ./splits:/app/splits:ro
       - ./data:/app/data:ro
       - ./docs:/app/docs
+
+volumes:
+  api-data:
+  phoenix-data:

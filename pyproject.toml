@@ -6,12 +6,15 @@ readme = "README.md"
 requires-python = "==3.11.*"
 dependencies = [
     "duckdb>=2.0.1",
+    "fastapi>=0.168.4",
     "google-genai>=3.12.0",
     "opentelemetry-api>=1.46.2",
     "pydantic>=2.14.4",
     "pypdfium2>=5.16.0",
     "python-dotenv>=1.2.4",
+    "python-multipart>=0.0.37",
     "rapidfuzz>=4.0.1",
+    "uvicorn>=0.58.0",
 ]
 
 [project.optional-dependencies]
@@ -21,13 +24,13 @@ docling = [
     "torch==2.9.1",
     "torchvision==0.24.1",
 ]
+# Only the client. The Phoenix server runs in its own container.
 tracing = [
-    "arize-phoenix>=23.3.0",
     "arize-phoenix-otel>=0.17.4",
 ]
 
 [dependency-groups]
-dev = ["pytest", "ruff"]
+dev = ["httpx", "pytest", "ruff"]
 
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]

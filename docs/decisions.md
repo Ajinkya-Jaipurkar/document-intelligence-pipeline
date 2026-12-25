@@ -63,7 +63,7 @@ On dev, the regex baseline has 100% precision for "has a liability cap", but its
   copied in by accident.
 - Two build steps: uv and build files stay in the first, and only the installed packages move on.
 - The base image is pinned by digest and packages by `uv.lock`, so a rebuild gives the same versions.
-- It runs as a normal user, not root, and contains no PyTorch or Docling. Size: 406 MB on disk,
+- It runs as a normal user, not root, and contains no PyTorch or Docling. Size: 455 MB on disk,
   of which 198 MB is the Python base image.
 - Docker Engine runs inside WSL 2, so Docker Desktop is not needed.
 
@@ -103,6 +103,24 @@ second dev split.
 The interval for the difference between two prompts redraws the same contracts for both. A hard
 contract then affects both sides equally. The gain of prompt v2 (+3.3 points, -0.6 to +7.7) is
 reported with that doubt, not as proven.
+
+## 18. The API does the work inside the request
+An upload waits for its answer, usually a few seconds. That is simple and enough for one user. With
+many users or long contracts, uploads would go into a queue and the client would ask for the result.
+Bad files are refused before the LLM is called: not a PDF, over 20 MB, damaged, no text, or over
+1,000,000 characters. Errors from the LLM service go to our log, not to the caller.
+
+## 19. The service is closed by default
+The API has no login, so its port is open to this computer only. Its container cannot write outside
+its data volume, and the key is passed in at start. Before real use it would need a login, HTTPS, a
+limit on requests per user and a rule for deleting old data.
+
+Phoenix asks for a login when it runs in a container. That stays on, because the traces hold full
+contract text. `scripts/phoenix_env.sh` creates random keys for it.
+
+## 20. Tracing only our own steps
+FastAPI can send its own traces, including one for every health check. They hid the useful ones, so
+Phoenix receives only the contract and its LLM attempts.
 
 ## Known limits of the labels
 - Some labels are wrong or missing. One contract states Washington law but has no answer.
