@@ -1,0 +1,41 @@
+[project]
+name = "contract-pipeline"
+version = "0.1.0"
+description = "Turns legal contracts into validated, structured JSON with supporting quotes."
+readme = "README.md"
+requires-python = "==3.11.*"
+dependencies = [
+    "torch==2.9.1",
+    "torchvision==0.24.1",
+]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+# The project runs on Linux: WSL 2 on the laptop, Docker later.
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
+torchvision = { index = "pytorch-cu130" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = ["gpu: needs an NVIDIA GPU"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
