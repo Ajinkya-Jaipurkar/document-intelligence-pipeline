@@ -2,7 +2,8 @@
 
 Turns legal contracts into validated, structured JSON, with a supporting quote for every value.
 
-**Status:** milestone 4 (scorer and regex baseline). No LLM has been run yet.
+**Status:** milestone 5 (LLM extraction). Tried on 5 dev contracts only, so there are no
+results to report yet.
 
 ## Setup
 
@@ -48,3 +49,18 @@ were chosen.
 ```
 uv run python -m evaluation.baseline   # regex baseline on dev, writes docs/baseline_dev.md
 ```
+
+### Run an LLM
+
+Copy `.env.example` to `.env` and fill in the provider and key. Never put a key in `.env.example`,
+because Git tracks that file.
+
+```
+uv run python -m evaluation.run --model gemini-3.5-flash-lite --limit 5 --estimate   # cost only
+uv run python -m evaluation.run --model gemini-3.5-flash-lite --limit 5              # 5 dev contracts
+uv run python -m evaluation.run --report RUN_ID                                     # score it again
+```
+
+Results go to `data/results.duckdb`. To see each prompt and answer, install the extra with
+`uv sync --extra tracing`, start `PHOENIX_TELEMETRY_ENABLED=false PHOENIX_HOST=127.0.0.1 uv run phoenix serve`,
+add `--trace` to the run, and open http://localhost:6006.

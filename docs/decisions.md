@@ -63,10 +63,35 @@ On dev, the regex baseline has 100% precision for "has a liability cap", but its
   copied in by accident.
 - Two build steps: uv and build files stay in the first, and only the installed packages move on.
 - The base image is pinned by digest and packages by `uv.lock`, so a rebuild gives the same versions.
-- It runs as a normal user, not root, and contains no PyTorch or Docling. Size: 239 MB on disk.
+- It runs as a normal user, not root, and contains no PyTorch or Docling. Size: 406 MB on disk,
+  of which 198 MB is the Python base image.
 - Docker Engine runs inside WSL 2, so Docker Desktop is not needed.
 
 The regex baseline gives identical scores inside and outside the container.
+
+## 12. Retries that say what was wrong
+If an answer has the wrong format or an unsupported quote, the LLM gets its answer back with the
+failed checks, at most three attempts in total. The answer with the fewest problems is kept, and a
+value that still fails is null. Rate limits, server errors and timeouts are retried separately, and
+their waiting time is not counted as model latency.
+
+Known weakness: on a dev contract with 19 parties, the LLM named them all but gave no quote. After
+two rejections it added a real sentence that names no party, and the check passed. The quote check
+proves that a sentence exists, not that it supports the answer.
+
+## 13. Plain Python instead of an LLM framework
+A provider is one class with one method. The loop, prompt and storage are ordinary functions, so
+each can be tested with a fake LLM. Prompts are numbered files, and each run records its prompt,
+model and code version.
+
+## 14. DuckDB for results, Phoenix for debugging
+DuckDB is one local file holding every raw answer, so a run can be scored again without calling the
+LLM. Phoenix shows the prompts and attempts for one contract. It is optional, runs locally, and the
+pipeline works without it.
+
+## 15. Gemini's free tier, for public contracts only
+Google may use free-tier content to improve its products. CUAD is public, so that is acceptable
+here. Confidential contracts would need a paid tier or a local model.
 
 ## Known limits of the labels
 - Some labels are wrong or missing. One contract states Washington law but has no answer.
