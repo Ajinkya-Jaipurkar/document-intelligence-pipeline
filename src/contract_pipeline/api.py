@@ -10,10 +10,12 @@ import threading
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from importlib.resources import files
 from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 from pypdfium2 import PdfiumError
 
@@ -75,6 +77,12 @@ def create_app(provider: Provider | None = None, database: Path | str | None = N
         app.state.store.close()
 
     app = FastAPI(title="Contract pipeline", lifespan=lifespan)
+
+    page = files("contract_pipeline").joinpath("upload.html").read_text("utf-8")
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def upload_page() -> str:
+        return page
 
     @app.get("/health")
     def health() -> dict[str, str]:

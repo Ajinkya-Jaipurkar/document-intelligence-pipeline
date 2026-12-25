@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 
 from contract_pipeline import api
 from contract_pipeline.providers import ProviderError
+from contract_pipeline.schema import ContractData
 from contract_pipeline.storage import Store
 from tests.test_extraction import GOOD, INVENTED, FakeProvider
 from tests.test_validation import TEXT
@@ -112,3 +113,10 @@ def test_llm_service_errors_do_not_leak_details(start):
 def test_health(start):
     with start(FakeProvider()) as client:
         assert client.get("/health").json() == {"status": "ok", "model": "fake"}
+
+
+def test_the_upload_page_covers_every_field(start):
+    with start(FakeProvider()) as client:
+        page = client.get("/").text
+    assert 'type="file"' in page
+    assert all(f"{field}:" in page for field in ContractData.model_fields)

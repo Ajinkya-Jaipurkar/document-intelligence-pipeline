@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contract pipeline</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#d5d9e0, #3a3f4a); --soft: light-dark(#5b6472, #a3abb8);
+          --accent: light-dark(#1f5fbf, #7fb0ff); --bad: light-dark(#b3261e, #ff9d94); }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 860px; margin: 0 auto; padding: 32px 20px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  p { margin: 0 0 16px; }
+  .soft { color: var(--soft); }
+  form { border: 2px dashed var(--line); border-radius: 10px; padding: 20px; display: flex; gap: 12px;
+         flex-wrap: wrap; align-items: center; margin: 20px 0; }
+  form.over { border-color: var(--accent); }
+  input[type=file] { flex: 1 1 260px; min-width: 0; font: inherit; }
+  button { font: inherit; padding: 8px 18px; border-radius: 6px; border: 1px solid var(--accent);
+           background: var(--accent); color: light-dark(#fff, #10151f); cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  #status.bad { color: var(--bad); }
+  dl { margin: 0; }
+  dl > div { border-top: 1px solid var(--line); padding: 14px 0; }
+  dt { color: var(--soft); font-size: 14px; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  dd.value { font-weight: 600; font-size: 18px; }
+  dd.value.none { font-weight: 400; color: var(--soft); }
+  blockquote { margin: 6px 0 0; padding-left: 12px; border-left: 3px solid var(--line); font-size: 14px;
+               white-space: pre-line; }
+  pre { overflow: auto; border: 1px solid var(--line); border-radius: 6px; padding: 12px; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Contract pipeline</h1>
+<p class="soft">Choose a contract PDF to get eight facts, each with the sentence that proves it. The text is
+sent to the LLM provider, so use public contracts only with a free key.</p>
+<form id="form">
+  <input type="file" id="file" name="file" accept="application/pdf,.pdf" required aria-label="Contract PDF">
+  <button id="send">Extract</button>
+</form>
+<p id="status" role="status"></p>
+<section id="result" hidden>
+  <dl id="fields"></dl>
+  <details><summary>Show the JSON</summary><pre id="json"></pre></details>
+</section>
+<script>
+const $ = id => document.getElementById(id);
+const names = {parties: "Parties", agreement_date: "Agreement date", effective_date: "Effective date",
+  expiration_date: "Expiration date", governing_law: "Governing law", renewal_term: "Renewal term",
+  termination_for_convenience: "Termination for convenience", liability_cap: "Liability cap"};
+
+// textContent everywhere: contract text must never run as HTML.
+function add(parent, tag, text, className) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (className) element.className = className;
+  parent.append(element);
+  return element;
+}
+function show(value) {
+  if (Array.isArray(value)) return value.join("; ");
+  if (typeof value === "object") return `${value.count} ${value.unit}${value.count === 1 ? "" : "s"}`;
+  return value === "yes" ? "Yes" : value === "perpetual" ? "No fixed end" : value;
+}
+function status(text, bad) { $("status").textContent = text; $("status").className = bad ? "bad" : ""; }
+
+$("form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const body = new FormData();
+  body.append("file", $("file").files[0]);
+  $("send").disabled = true;
+  $("result").hidden = true;
+  status("Reading the contract. This usually takes a few seconds.");
+  try {
+    const response = await fetch("extract", {method: "POST", body});
+    const answer = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      status(typeof answer.detail === "string" ? answer.detail : "Something went wrong.", true);
+      return;
+    }
+    $("fields").replaceChildren();
+    for (const [field, label] of Object.entries(names)) {
+      const {value, quotes} = answer.data[field];
+      const row = add($("fields"), "div", "");
+      add(row, "dt", label);
+      const missing = quotes.length ? "Clause found, but no clear value" : "Not found in this contract";
+      add(row, "dd", value === null ? missing : show(value), value === null ? "value none" : "value");
+      for (const quote of quotes) add(add(row, "dd", ""), "blockquote", quote);
+    }
+    $("json").textContent = JSON.stringify(answer, null, 2);
+    $("result").hidden = false;
+    status(answer.problems.length ? "Done. Some values failed a check and were left out." : "Done.");
+  } catch {
+    status("The service did not answer. Is the container still running?", true);
+  } finally {
+    $("send").disabled = false;
+  }
+});
+const form = $("form");
+form.addEventListener("dragover", event => { event.preventDefault(); form.classList.add("over"); });
+form.addEventListener("dragleave", () => form.classList.remove("over"));
+form.addEventListener("drop", event => {
+  event.preventDefault();
+  form.classList.remove("over");
+  if (event.dataTransfer.files.length) $("file").files = event.dataTransfer.files;
+});
+</script>
+</body>
+</html>

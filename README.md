@@ -58,6 +58,9 @@ Needs Docker on Linux x86-64, including WSL 2 on Windows.
    `.env.example`, because Git tracks that file.
 2. Create the local keys for Phoenix, once: `sh scripts/phoenix_env.sh`
 3. Start both containers: `docker compose up --build`
+4. Open http://localhost:8000, choose a PDF and select **Extract**.
+
+Or use the API:
 
 ```
 curl -F "file=@contract.pdf;type=application/pdf" http://localhost:8000/extract
@@ -80,7 +83,7 @@ Shortened answer:
 }
 ```
 
-- Try uploads in the browser: http://localhost:8000/docs
+- API reference: http://localhost:8000/docs
 - See each prompt and answer in Phoenix: http://localhost:6006. Sign in as `admin@localhost` with the
   password `admin`. Phoenix then asks for a new one.
 - Both ports are open to your own computer only, because the API has no login.
