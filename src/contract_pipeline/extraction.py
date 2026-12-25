@@ -12,7 +12,7 @@ from contract_pipeline.tracing import llm_span
 from contract_pipeline.validation import validate
 
 MAX_ATTEMPTS = 3
-DEFAULT_PROMPT = "v1"
+DEFAULT_PROMPT = "v2"
 
 
 class ExtractionError(RuntimeError):

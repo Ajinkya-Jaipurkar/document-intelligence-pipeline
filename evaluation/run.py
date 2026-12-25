@@ -4,6 +4,8 @@ Run:   uv run python -m evaluation.run --model MODEL --limit 5
 Score: uv run python -m evaluation.run --report RUN_ID
 
 --estimate shows the expected tokens and cost without calling the LLM.
+--resume RUN_ID finishes a run that stopped early, for example at a rate limit. Contracts that
+already have an answer are not run again.
 """
 
 import argparse
@@ -74,10 +76,21 @@ def code_version() -> str:
 
 
 def run(contracts: list[Contract], split: str, model: str, prompt_version: str) -> str:
-    provider = provider_from_env(model)
     store = Store(DATABASE)
     run_id = store.start_run(model, prompt_version, split, code_version())
-    print(f"run {run_id}")
+    store.close()
+    return finish(run_id, contracts)
+
+
+def finish(run_id: str, contracts: list[Contract]) -> str:
+    """Run the contracts that have no answer yet, with the model and prompt of this run."""
+    store = Store(DATABASE)
+    details = store.run(run_id)
+    prompt_version = details["prompt_version"]
+    provider = provider_from_env(details["model"])
+    done = {row["contract_id"] for row in store.extractions(run_id)}
+    contracts = [c for c in contracts if c.id not in done]
+    print(f"run {run_id}, {len(done)} already done", flush=True)
     for number, contract in enumerate(contracts, 1):
         with contract_span(contract.id):
             try:
@@ -131,8 +144,17 @@ def main() -> None:
     parser.add_argument("--trace", action="store_true", help="send traces to a local Phoenix")
     parser.add_argument("--estimate", action="store_true", help="only show the expected cost")
     parser.add_argument("--report", metavar="RUN_ID", help="only score a stored run")
+    parser.add_argument("--resume", metavar="RUN_ID", help="finish a run that stopped early")
     args = parser.parse_args()
 
+    if args.resume:
+        store = Store(DATABASE)
+        split = store.run(args.resume)["split"]
+        store.close()
+        if args.trace:
+            start_tracing()
+        print(report(finish(args.resume, choose_contracts(split, args.limit))))
+        return
     if args.report:
         print(report(args.report))
         return
