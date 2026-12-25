@@ -2,7 +2,7 @@
 
 Turns legal contracts into validated, structured JSON, with a supporting quote for every value.
 
-**Status:** milestone 0 (environment). No extraction or results yet.
+**Status:** milestone 1 (data and splits). No extraction or results yet.
 
 ## Setup
 
@@ -17,3 +17,16 @@ Without an NVIDIA GPU, run `uv run pytest -m "not gpu"`.
 
 On WSL 2, set `UV_PROJECT_ENVIRONMENT` to a folder on the Linux disk, such as
 `~/.venvs/contract-pipeline`. Installing under `/mnt/` is much slower.
+
+## Data
+
+[CUAD v1](https://zenodo.org/records/4595826) by The Atticus Project, CC BY 4.0. The data is not
+stored in this repository.
+
+```
+uv run python -m evaluation.download   # 106 MB, checksum verified
+uv run python -m evaluation.audit      # rebuilds docs/label_audit.md
+```
+
+The dev and test contracts are fixed in `splits/`. [Decisions](docs/decisions.md) explains how they
+were chosen.

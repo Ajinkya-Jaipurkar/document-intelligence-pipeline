@@ -31,8 +31,12 @@ explicit = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "--strict-markers"
-markers = ["gpu: needs an NVIDIA GPU"]
+markers = [
+    "gpu: needs an NVIDIA GPU",
+    "data: needs the CUAD download",
+]
 
 [tool.ruff]
 line-length = 100
