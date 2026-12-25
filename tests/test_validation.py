@@ -121,3 +121,26 @@ def test_missing_keys_are_rejected():
 def test_a_result_cannot_hold_a_value_without_a_quote():
     with pytest.raises(ValidationError):
         FieldResult[str](value="Nevada")
+
+
+def test_a_party_that_is_not_in_the_contract_is_dropped():
+    data, problems = run(parties={"names": ["Acme, Inc.", "Gamma Ltd"], "quotes": ["Acme, Inc."]})
+    assert data.parties.value == ["Acme, Inc."]
+    assert problems == ["parties: this name is not in the contract: 'Gamma Ltd'"]
+
+
+def test_a_real_quote_that_names_no_party_is_not_enough():
+    data, problems = run(parties={"names": ["Acme, Inc."], "quotes": [MADE_ON]})
+    assert data.parties.value is None
+    assert problems == ["parties: no quote names any of the parties"]
+
+
+def test_a_term_in_the_wrong_unit_is_refused():
+    data, problems = run(
+        renewal_term={
+            "term": {"count": 1, "unit": "month"},
+            "quotes": ["renews for one year at a time"],
+        }
+    )
+    assert data.renewal_term.value is None
+    assert problems == ["renewal_term: the quote does not mention months"]

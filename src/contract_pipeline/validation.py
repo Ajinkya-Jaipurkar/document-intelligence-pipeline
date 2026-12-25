@@ -17,6 +17,7 @@ from contract_pipeline.schema import (
     RawDate,
     RawExpiration,
     RawRenewal,
+    Unit,
 )
 
 
@@ -48,9 +49,24 @@ def validate(raw: Extraction, source: SourceText) -> tuple[ContractData, list[st
         if answer.term is not None and answer.term.count <= 0:
             problems.append(f"{field}: the term must be longer than zero")
             return None
+        # Catches "twelve (12) months" returned as 12 years.
+        quoted = {unit for unit in Unit if unit in " ".join(answer.quotes).lower()}
+        if answer.term and quoted and answer.term.unit not in quoted:
+            problems.append(f"{field}: the quote does not mention {answer.term.unit}s")
+            return None
         return answer.term
 
-    names = list(dict.fromkeys(filter(None, map(clean_party, raw.parties.names))))
+    names = []
+    for name in dict.fromkeys(filter(None, map(clean_party, raw.parties.names))):
+        if source.find(name):
+            names.append(name)
+        else:
+            problems.append(f"parties: this name is not in the contract: {name!r}")
+    # A quote can be real and still prove nothing. For parties we can check that cheaply.
+    named = any(SourceText(quote).find(name) for quote in raw.parties.quotes for name in names)
+    if names and raw.parties.quotes and not named:
+        problems.append("parties: no quote names any of the parties")
+        names = []
     agreement = FieldResult[date](
         **result("agreement_date", read_date("agreement_date", raw.agreement_date))
     )
