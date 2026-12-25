@@ -5,6 +5,14 @@ description = "Turns legal contracts into validated, structured JSON with suppor
 readme = "README.md"
 requires-python = "==3.11.*"
 dependencies = [
+    "pypdfium2>=5.16.0",
+    "rapidfuzz>=4.0.1",
+]
+
+[project.optional-dependencies]
+# Only for comparing parsers. Large: Docling needs PyTorch.
+docling = [
+    "docling==2.159.1",
     "torch==2.9.1",
     "torchvision==0.24.1",
 ]
@@ -21,8 +29,8 @@ build-backend = "uv_build"
 environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
 
 [tool.uv.sources]
-torch = { index = "pytorch-cu130" }
-torchvision = { index = "pytorch-cu130" }
+torch = { index = "pytorch-cu130", extra = "docling" }
+torchvision = { index = "pytorch-cu130", extra = "docling" }
 
 [[tool.uv.index]]
 name = "pytorch-cu130"

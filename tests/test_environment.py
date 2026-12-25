@@ -5,7 +5,6 @@ import sys
 from pathlib import Path
 
 import pytest
-import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,6 +35,7 @@ def test_project_files_are_not_ignored(path):
 
 @pytest.mark.gpu
 def test_gpu_computes_the_same_result_as_the_cpu():
+    torch = pytest.importorskip("torch", reason="needs the docling extra")
     # is_available() alone can be True while the build lacks kernels for a new GPU.
     assert torch.cuda.is_available()
     a = torch.rand(256, 256)

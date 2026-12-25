@@ -19,6 +19,19 @@ CUAD's published split is random by contract. We found 43 groups of related cont
 put near-copies on both sides. We allow one contract per group, spread across contract types.
 Cost: results are not directly comparable with the CUAD paper, which also used a different metric.
 
+## 5. pypdfium2 as the default parser, not Docling
+On all 50 dev contracts, pypdfium2 kept 226 of 226 labelled passages and took 0.013 seconds per
+page. Docling kept 223 exactly, took 0.105 seconds per page on the GPU, and needs PyTorch.
+- Docling lost one liability clause. It mistook ordinary text for a table and dropped the words
+  that did not fit its grid. Turning table detection off recovered that clause.
+- In some contracts Docling added list numbers that are not in the PDF ("2. (a)"), which is a risk
+  when every quote must match the source.
+- Docling does produce cleaner paragraphs, headings and tables. Our 8 fields do not need them.
+
+Limits of this test: CUAD's own text was converted from these PDFs, which favours parsers that
+read the stored text directly. None of the 50 dev PDFs is a scan, so this says nothing about OCR.
+Scanned PDFs are rejected with a clear error.
+
 ## Known limits of the labels
 - Some labels are wrong or missing. One contract states Washington law but has no answer.
 - "Cap on Liability" is broad. It includes time limits on claims, and some labelled clauses only

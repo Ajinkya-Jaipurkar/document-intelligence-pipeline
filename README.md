@@ -2,7 +2,7 @@
 
 Turns legal contracts into validated, structured JSON, with a supporting quote for every value.
 
-**Status:** milestone 1 (data and splits). No extraction or results yet.
+**Status:** milestone 2 (PDF parsing). No extraction or results yet.
 
 ## Setup
 
@@ -12,6 +12,8 @@ Runs on Linux x86-64, including WSL 2 on Windows. Needs [uv](https://docs.astral
 uv sync
 uv run pytest
 ```
+
+To rerun the parser comparison, install Docling and PyTorch too (several GB): `uv sync --extra docling`.
 
 Without an NVIDIA GPU, run `uv run pytest -m "not gpu"`.
 
