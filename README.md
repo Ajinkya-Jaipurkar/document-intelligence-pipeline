@@ -2,7 +2,7 @@
 
 Turns legal contracts into validated, structured JSON, with a supporting quote for every value.
 
-**Status:** milestone 2 (PDF parsing). No extraction or results yet.
+**Status:** milestone 4 (scorer and regex baseline). No LLM has been run yet.
 
 ## Setup
 
@@ -32,3 +32,11 @@ uv run python -m evaluation.audit      # rebuilds docs/label_audit.md
 
 The dev and test contracts are fixed in `splits/`. [Decisions](docs/decisions.md) explains how they
 were chosen.
+
+## Evaluation
+
+[Matching rules](docs/matching_rules.md) defines how predictions are compared with the labels.
+
+```
+uv run python -m evaluation.baseline   # regex baseline on dev, writes docs/baseline_dev.md
+```

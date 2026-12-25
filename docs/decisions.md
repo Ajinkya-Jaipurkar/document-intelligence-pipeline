@@ -49,6 +49,15 @@ fail. Fuzzy matching was rejected because it would accept a missing "not".
 On the dev contracts this found 504 of 508 label quotes. In a check with 226 long quotes from
 other contracts, it found none. Limit: it proves the quote exists, not that it supports the value.
 
+## 9. The scorer came before the LLM
+The matching rules were written, tested by hand-worked examples and committed before any LLM ran,
+so they cannot be bent to flatter its results. A regex baseline ran through the same scorer first.
+It averages 51% F1 on dev (docs/baseline_dev.md), which is the score an LLM has to beat.
+
+## 10. Score the quote as well as the value
+On dev, the regex baseline has 100% precision for "has a liability cap", but its quote F1 is only
+18%: it often gives the right answer while pointing at the wrong clause. The value alone hides that.
+
 ## Known limits of the labels
 - Some labels are wrong or missing. One contract states Washington law but has no answer.
 - "Cap on Liability" is broad. It includes time limits on claims, and some labelled clauses only
