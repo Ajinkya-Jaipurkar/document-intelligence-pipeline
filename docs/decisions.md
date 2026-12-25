@@ -77,7 +77,8 @@ their waiting time is not counted as model latency.
 
 Known weakness: on a dev contract with 19 parties, the LLM named them all but gave no quote. After
 two rejections it added a real sentence that names no party, and the check passed. The quote check
-proves that a sentence exists, not that it supports the answer.
+proves that a sentence exists, not that it supports the answer. For parties, a quote must now name
+at least one of them. Other fields still have this gap.
 
 ## 13. Plain Python instead of an LLM framework
 A provider is one class with one method. The loop, prompt and storage are ordinary functions, so
@@ -92,6 +93,16 @@ pipeline works without it.
 ## 15. Gemini's free tier, for public contracts only
 Google may use free-tier content to improve its products. CUAD is public, so that is acceptable
 here. Confidential contracts would need a paid tier or a local model.
+
+## 16. The test split was scored once
+The prompt, code and matching rules were committed before the test run. Mistakes found on test are
+reported in docs/error_analysis.md, not fixed. Fixing them and scoring again would turn test into a
+second dev split.
+
+## 17. Compare setups on the same contracts
+The interval for the difference between two prompts redraws the same contracts for both. A hard
+contract then affects both sides equally. The gain of prompt v2 (+3.3 points, -0.6 to +7.7) is
+reported with that doubt, not as proven.
 
 ## Known limits of the labels
 - Some labels are wrong or missing. One contract states Washington law but has no answer.

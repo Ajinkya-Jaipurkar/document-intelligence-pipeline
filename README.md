@@ -2,8 +2,11 @@
 
 Turns legal contracts into validated, structured JSON, with a supporting quote for every value.
 
-**Status:** milestone 5 (LLM extraction). Tried on 5 dev contracts only, so there are no
-results to report yet.
+On 100 test contracts it averages **88% F1** (95% interval 85% to 91%), against 53% for a regex
+baseline, at $0.0091 and 4.5 seconds of model time per contract. See the [results](docs/results.md)
+and the [error analysis](docs/error_analysis.md).
+
+**Status:** milestone 6 (evaluation). The API comes next.
 
 ## Setup
 
@@ -59,6 +62,8 @@ because Git tracks that file.
 uv run python -m evaluation.run --model gemini-3.5-flash-lite --limit 5 --estimate   # cost only
 uv run python -m evaluation.run --model gemini-3.5-flash-lite --limit 5              # 5 dev contracts
 uv run python -m evaluation.run --report RUN_ID                                     # score it again
+uv run python -m evaluation.errors RUN_ID                                           # list its mistakes
+uv run python -m evaluation.compare_runs RUN_A RUN_B                                # two setups
 ```
 
 Results go to `data/results.duckdb`. To see each prompt and answer, install the extra with
