@@ -139,3 +139,8 @@ The regex baseline also runs in a container: `docker compose run --rm evaluate`
 | `splits/` | The fixed dev and test contract lists |
 | `docs/` | Results, error analysis, matching rules, decisions |
 | `tests/` | Tests, with a fake LLM |
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). CUAD, including the short passages quoted in `docs/`, is
+by The Atticus Project under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
