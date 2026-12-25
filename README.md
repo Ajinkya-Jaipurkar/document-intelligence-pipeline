@@ -20,6 +20,14 @@ Without an NVIDIA GPU, run `uv run pytest -m "not gpu"`.
 On WSL 2, set `UV_PROJECT_ENVIRONMENT` to a folder on the Linux disk, such as
 `~/.venvs/contract-pipeline`. Installing under `/mnt/` is much slower.
 
+## Docker
+
+```
+docker compose run --rm evaluate   # regex baseline on dev, in a container
+```
+
+The image holds only Python, the locked packages and `src/`. Evaluation code and data are mounted.
+
 ## Data
 
 [CUAD v1](https://zenodo.org/records/4595826) by The Atticus Project, CC BY 4.0. The data is not

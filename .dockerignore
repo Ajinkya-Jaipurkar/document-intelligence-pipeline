@@ -1,0 +1,8 @@
+# Start from nothing, then allow only what the image needs.
+# .env, the dataset and the Linux disk in .wsl can never slip in.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src
+**/__pycache__

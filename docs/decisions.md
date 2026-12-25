@@ -58,6 +58,16 @@ It averages 51% F1 on dev (docs/baseline_dev.md), which is the score an LLM has 
 On dev, the regex baseline has 100% precision for "has a liability cap", but its quote F1 is only
 18%: it often gives the right answer while pointing at the wrong clause. The value alone hides that.
 
+## 11. A small, locked-down Docker image
+- `.dockerignore` blocks everything and allows only four paths, so `.env` and the dataset cannot be
+  copied in by accident.
+- Two build steps: uv and build files stay in the first, and only the installed packages move on.
+- The base image is pinned by digest and packages by `uv.lock`, so a rebuild gives the same versions.
+- It runs as a normal user, not root, and contains no PyTorch or Docling. Size: 239 MB on disk.
+- Docker Engine runs inside WSL 2, so Docker Desktop is not needed.
+
+The regex baseline gives identical scores inside and outside the container.
+
 ## Known limits of the labels
 - Some labels are wrong or missing. One contract states Washington law but has no answer.
 - "Cap on Liability" is broad. It includes time limits on claims, and some labelled clauses only

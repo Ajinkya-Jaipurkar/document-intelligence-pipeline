@@ -1,0 +1,12 @@
+services:
+  # Score the regex baseline on dev: docker compose run --rm evaluate
+  evaluate:
+    build: .
+    image: contract-pipeline
+    command: python -m evaluation.baseline
+    volumes:
+      # Evaluation code, labels and data stay outside the image.
+      - ./evaluation:/app/evaluation:ro
+      - ./splits:/app/splits:ro
+      - ./data:/app/data:ro
+      - ./docs:/app/docs
